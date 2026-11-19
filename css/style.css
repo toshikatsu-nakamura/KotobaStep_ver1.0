@@ -1,0 +1,67 @@
+/* paddingとborderを含めて幅を調整する */
+* {
+    box-sizing: border-box;
+}
+
+.Japanese-level {
+    display: flex;
+    justify-content: center;
+    margin : 10px;
+}
+
+.hobby {
+    display: flex;
+    justify-content: center;
+    margin : 10px;
+}
+
+.recommend {
+    display: flex;
+    justify-content: center;
+    margin : 10px;
+}
+
+#list {
+    width: 100%;
+    margin: 0 0 10px 0;
+}
+
+.book-text {
+    width: 90%;
+    margin: 5px auto 30px;
+    padding: 20px;
+    color: #888;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+}
+
+.book-title{
+    width: 100%;
+    height: 50px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    resize: none;
+    font-size: 20px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.book-title:hover {
+    background-color: #f0f0f0;
+}
+
+textarea {
+    width: 100%;
+    height: 300px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    resize: none;
+    font-size: 20px;
+}
+
+button:active,
+button.selcted {
+    transform: scale(0.95);
+    box-shadow: inset 0 2px 5px #888;
+    background-color: #ddd;
+}

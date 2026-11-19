@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Guide</title>
+    <script src="js/jquery-2.1.3.min.js"></script>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    
+    <div class="Japanese-level">
+        <button class="n1">N1</button>
+        <button class="n2">N2</button>
+    </div>
+
+    <div class="hobby">
+        <button class="history">歴史</button>
+        <button class="mystery">ミステリー</button>
+    </div>
+    
+    <!-- 本を紹介 -->
+    <h2 class="recommend">おすすめの本</h2>
+
+    <div class="book-text">
+      <div id="list">
+        <div class="book-title">
+          日本語レベルと趣味を選んでください
+        </div>
+      </div>
+      <!-- <textarea id="text" placeholder="本文を選択"></textarea> -->
+      <textarea id="text"></textarea>
+    </div>
+
+    <!-- ScriptにJSを書いていきます -->
+    <script>
+    // お勧めの本 
+    const books = {
+        "N1_歴史": [
+            {"title": "代表的日本人", file: "books/daihyo.txt"}
+        ],
+        "N1_ミステリー": [
+            {"title": "秘密", file: "books/himitsu.txt"},
+        ],
+        "N2_歴史": [
+            {"title": "漫画 日本の歴史", file: "books/rekishi.txt"}
+        ],
+        "N2_ミステリー": [
+            {"title": "秘密 N2", file: "books/himitsu_n2.txt"}
+        ]
+    };
+
+    let level = "";
+    let hobby = "";
+
+    // 日本語のレベル
+    $(".n1, .n2").on("click", function () {
+        // 押したボタンがへこむ
+        $(".n1, .n2").removeClass("selcted");
+        $(this).addClass("selcted");
+
+        // 押したボタンのレベル取得
+        level = $(this).text();
+        localStorage.setItem("level", level);
+        showBooks();
+    });
+
+    // ジャンルを確認
+    $(".history, .mystery").on("click", function () {
+        // 押したボタンがへこむ
+        $(".history, .mystery").removeClass("selcted");
+        $(this).addClass("selcted");
+
+        // 押したボタンのクラス取得
+        hobby = $(this).text();
+        localStorage.setItem("hobby", hobby);
+        showBooks();
+    }) 
+
+    // 本を表示する関数
+    function showBooks() {
+        // 両方選択されていなければ何もしない
+        if (level === "" || hobby === "") {
+            return;
+        }
+        // 例：N1_歴史
+        const key = level + "_" + hobby;
+        // 条件に合った本を取得
+        const selectedBooks = books[key];
+
+        // 前に表示した本を消す
+        $("#list").empty();
+
+        // 本を1冊ずつ表示
+        selectedBooks.forEach(function (book) {
+            const html = `
+                <div class="book-title" data-file="${book.file}">
+                    ${book.title}
+                </div>
+            `;
+
+            $("#list").append(html);
+        });
+    }
+
+    // 本のタイトルをクリックしたときの処理
+    $("#list").on("click", ".book-title", function () {
+
+        // クリックした本のファイル名を取得
+        const file = $(this).attr("data-file");
+
+        // txtファイルを読み込む
+        fetch(file)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("ファイルの読み込みに失敗しました");
+                }
+                return response.text();
+            })
+            .then(data => {
+                $("#text").val(data);
+            })
+            .catch(error => {
+                console.log(error);
+                $("#text").val("本文の読み込みに失敗しました");
+            });
+
+    });
+
+    </script>
+
+ 
+    
+
+
+</body>
+</html>
