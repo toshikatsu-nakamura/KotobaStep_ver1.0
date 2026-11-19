@@ -5,7 +5,7 @@
 - 自分の日本語レベルと好きなジャンルからお薦めの本を読むことができます
 
 ## ③アプリのデプロイURL
-- https://toshikatsu-nakamura.github.io/Rich_Janken/
+- https://toshikatsu-nakamura.github.io/Reading-Guide/
 
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 - ID: 今回なし
