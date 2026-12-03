@@ -65,3 +65,10 @@ button.selcted {
     box-shadow: inset 0 2px 5px #888;
     background-color: #ddd;
 }
+
+.reset-button {
+    width: 90%;
+    margin: 0 auto 8px;
+    display: flex;
+    justify-content: flex-end;
+}

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reading Guide</title>
+    <title>Reading Guide Firebase version</title>
     <script src="js/jquery-2.1.3.min.js"></script>
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/style.css">
@@ -23,6 +23,11 @@
     <!-- 本を紹介 -->
     <h2 class="recommend">おすすめの本</h2>
 
+    <!-- リセットボタン -->
+    <div class="reset-button">
+        <button class="reset">リセット</button>
+    </div>
+
     <div class="book-text">
       <div id="list">
         <div class="book-title">
@@ -34,7 +39,23 @@
     </div>
 
     <!-- ScriptにJSを書いていきます -->
-    <script>
+    <!-- <script> -->
+    <!-- ここから下はFirebaseのスクリプト -->
+    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script> -->
+    <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.1.0/firebase-app.js";
+    import { getDatabase, ref, push, set, onChildAdded, onChildChanged, remove, onChildRemoved } 
+    from "https://www.gstatic.com/firebasejs/9.1.0/firebase-database.js";
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        // ここにFirebaseの設定を記述
+        
+    };
+    const app = initializeApp(firebaseConfig);
+    const db  = getDatabase(app); //RealtimeDBに接続
+    const dbRef = ref(db,"reading"); //RealtimeDB内の"reading"を使う
+
     // お勧めの本 
     const books = {
         "N1_歴史": [
@@ -53,6 +74,7 @@
 
     let level = "";
     let hobby = "";
+    let savedKey = "";
 
     // 日本語のレベル
     $(".n1, .n2").on("click", function () {
@@ -62,8 +84,9 @@
 
         // 押したボタンのレベル取得
         level = $(this).text();
-        localStorage.setItem("level", level);
+        
         showBooks();
+        saveData();
     });
 
     // ジャンルを確認
@@ -74,9 +97,43 @@
 
         // 押したボタンのクラス取得
         hobby = $(this).text();
-        localStorage.setItem("hobby", hobby);
+        
         showBooks();
+        saveData();
     }) 
+
+    // リセットボタンを押したときの処理
+    $(".reset").on("click", function () {
+        // 選択をリセット
+        level = "";
+        hobby = "";
+        $(".n1, .n2, .history, .mystery").removeClass("selcted");
+        // $("#list").empty();
+        $("#list").html(`
+        <div class="book-title">
+            日本語レベルと趣味を選んでください
+        </div>
+        `);
+        $("#text").val("");
+
+        // Firebaseのデータを削除する
+        if (savedKey !== "") {
+            const deleting_key = savedKey; // 削除するキーを保存
+            const remove_item = ref(db, "reading/" + savedKey);
+            remove(remove_item)
+                .then(() => {
+                    console.log("データが削除されました");
+                    if (deleting_key === savedKey) {
+                        savedKey = ""; // savedKeyをリセット
+                    }
+                })
+                .catch((error) => {
+                    console.error("データの削除に失敗しました:", error);
+                });
+        }
+
+    })
+
 
     // 本を表示する関数
     function showBooks() {
@@ -128,9 +185,64 @@
 
     });
 
-    </script>
+    // Firebaseにデータを保存する
+    function saveData() {
+        // 両方選択されていなければ何もしない
+        if (level === "" || hobby === "") {
+            return;
+        }
+        // 例：N1_歴史
+        const msg = {
+            level: level,
+            hobby: hobby
+        };
+        
+        if (savedKey === "") {
+            // 新しいデータを追加する場合
+            const newPostRef = push(dbRef); //ユニークKEYを生成
+            savedKey = newPostRef.key; //ユニークKEYを変数savedKeyに代入
+        }
+        
+        const save_item = ref(db, "reading/" + savedKey);
 
- 
+        set(save_item, msg); //既存のデータを更新
+        
+    }
+
+    //リアルタイムにデータを取得
+    onChildAdded(dbRef, function(data){   
+        const msg  = data.val();    //オブジェクトデータを取得し、変数msgに代入
+        const key  = data.key;      //データのユニークキー（削除や更新に使用可能）
+        //表示用テキスト・HTMLを作成
+        console.log(msg.level);
+        console.log(msg.hobby);
+        console.log(key);
+    });
+
+    // データの変更を検知
+    onChildChanged(dbRef, function(data) {
+
+        const msg = data.val();
+        const key = data.key;
+
+        console.log("データが更新されました");
+        console.log(msg.level);
+        console.log(msg.hobby);
+        console.log(key);
+
+    });
+
+    // データの削除を検知
+    onChildRemoved(dbRef, function(data) {
+
+        const key = data.key;
+
+        console.log("削除されたKEY：" + key);
+
+    });
+
+
+    </script>
     
 
 
