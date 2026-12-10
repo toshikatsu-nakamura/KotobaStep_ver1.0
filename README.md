@@ -5,7 +5,7 @@ KotobaStep
 - 自分の日本語レベルと好きなジャンルからお薦めの本を読むことができます
 
 ## ③アプリのデプロイURL
-- https://toshikatsu-nakamura.github.io/Reading-Guide/
+- https://toshikatsu-nakamura.github.io/KotobaStep_ver1.0/
 
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 - ID: 今回なし
