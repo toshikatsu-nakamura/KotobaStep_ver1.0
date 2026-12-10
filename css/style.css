@@ -72,3 +72,64 @@ button.selcted {
     display: flex;
     justify-content: flex-end;
 }
+
+/* 本文の表示 */
+#text {
+    width: 90%;
+    min-height: 100px;
+    margin: 10px auto;
+    padding: 15px;
+    border: 1px solid #ccc;
+    line-height: 2;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+}
+
+/* 単語 */
+.word {
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+/* マウスを単語に重ねたとき */
+.word:hover {
+    background-color: #fff2a8;
+}
+
+/* クリックした単語 */
+.active-word {
+    background-color: #b3d9ff;
+}
+
+/* 単語情報の表示 */
+#word-info {
+    width: 90%;
+    margin: 10px auto;
+    padding: 15px;
+    background-color: #f5f5f5;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+}
+
+/* 単語の情報を表示するエリア */
+#word-info {
+    white-space: pre-wrap;
+    background-color: #f5f5f5;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 15px;
+    margin-top: 15px;
+    line-height: 1.8;
+}
+
+/* 単語にマウスを合わせたとき */
+.word:hover {
+    background-color: #fff3b0;
+    cursor: pointer;
+}
+
+/* 選択した単語 */
+.active-word {
+    background-color: #cce5ff;
+}

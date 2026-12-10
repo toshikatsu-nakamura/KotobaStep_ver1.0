@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reading Guide Firebase version</title>
     <script src="js/jquery-2.1.3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"></script>
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -35,7 +36,9 @@
         </div>
       </div>
       <!-- <textarea id="text" placeholder="本文を選択"></textarea> -->
-      <textarea id="text"></textarea>
+      <!-- <textarea id="text"></textarea> -->
+        <div id="text"></div>
+        <div id="word-info"></div> 
     </div>
 
     <!-- ScriptにJSを書いていきます -->
@@ -49,8 +52,13 @@
     from "https://www.gstatic.com/firebasejs/9.1.0/firebase-database.js";
     // Your web app's Firebase configuration
     const firebaseConfig = {
-        // ここにFirebaseの設定を記述
-        
+        apiKey: "AIzaSyDjv0jKmvN-Otb5mvfc_TgxtLS4r5Y-y9k",
+        authDomain: "kotobastep-e051b.firebaseapp.com",
+        databaseURL: "https://kotobastep-e051b-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "kotobastep-e051b",
+        storageBucket: "kotobastep-e051b.firebasestorage.app",
+        messagingSenderId: "490205657705",
+        appId: "1:490205657705:web:a5b69a034e42c20ee580f8"
     };
     const app = initializeApp(firebaseConfig);
     const db  = getDatabase(app); //RealtimeDBに接続
@@ -75,6 +83,23 @@
     let level = "";
     let hobby = "";
     let savedKey = "";
+
+    // Kuromoji.jsの初期設定
+    let tokenizer = null;
+
+    kuromoji.builder({
+        dicPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/"
+    }).build(function (err, result) {
+
+        if (err) {
+            console.error(err);
+            return;
+        }
+
+        tokenizer = result;
+
+        console.log("Kuromoji.jsの準備完了");
+    });
 
     // 日本語のレベル
     $(".n1, .n2").on("click", function () {
@@ -114,7 +139,9 @@
             日本語レベルと趣味を選んでください
         </div>
         `);
-        $("#text").val("");
+        // $("#text").val("");
+        $("#text").empty();
+        $("#word-info").empty();
 
         // Firebaseのデータを削除する
         if (savedKey !== "") {
@@ -176,13 +203,133 @@
                 return response.text();
             })
             .then(data => {
-                $("#text").val(data);
+                // $("#text").val(data);
+                splitWords(data);
             })
             .catch(error => {
                 console.log(error);
-                $("#text").val("本文の読み込みに失敗しました");
+                // $("#text").val("本文の読み込みに失敗しました");
+                $("#text").text("本文の読み込みに失敗しました");
             });
 
+    });
+
+    // 本文を単語に分割する関数
+    function splitWords(data) {
+
+        // Kuromoji.jsが準備できているか確認
+        if (tokenizer === null) {
+            $("#text").text("辞書を読み込み中です。再度本を選択してください。");
+            return;
+        }
+
+        // 文章を単語に分割
+        const tokens = tokenizer.tokenize(data);
+
+        console.log(tokens);
+
+        // 前の本文を削除
+        $("#text").empty();
+        $("#word-info").empty();
+
+        // 単語を1つずつ表示
+        tokens.forEach(function (token) {
+
+            const word = $("<span>");
+
+            word.addClass("word");
+            word.text(token.surface_form);
+
+            word.attr("data-reading", token.reading || "");
+            word.attr("data-pos", token.pos);
+            word.attr("data-basic", token.basic_form);
+
+            $("#text").append(word);
+        });
+    }
+
+    // Jisho APIから単語の意味を取得する関数
+    async function getMeaning(keyword) {
+
+        const url =
+            "https://jisho-proxy.toshikatsu-nakamura77.workers.dev/?keyword="
+            + encodeURIComponent(keyword);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("APIへの接続に失敗しました");
+        }
+
+        const result = await response.json();
+
+        console.log(result);
+
+        // 検索結果がない場合
+        if (!result.data || result.data.length === 0) {
+            return "意味が見つかりませんでした";
+        }
+
+        // 英語の意味を取得
+        const meaning = result.data[0].senses[0]
+            .english_definitions.join(", ");
+
+        return meaning;
+    }
+
+    // 単語をクリックしたときの処理
+    $("#text").on("click", ".word", async function () {
+
+        const word = $(this).text();
+        const reading = $(this).attr("data-reading");
+        const pos = $(this).attr("data-pos");
+        const basic = $(this).attr("data-basic");
+
+        // 選択した単語の色を変更
+        $(".word").removeClass("active-word");
+        $(this).addClass("active-word");
+
+        // 単語の情報
+        const info =
+            "単語：" + word +
+            "\n読み方：" + reading +
+            "\n品詞：" + pos +
+            "\n基本形：" + basic;
+
+        // 検索中の表示
+        $("#word-info").text(
+            info + "\n意味：検索中..."
+        );
+
+        // 基本形がない場合は元の単語を使う
+        const keyword =
+            basic && basic !== "*" ? basic : word;
+
+        try {
+
+            // Jisho APIから意味を取得
+            const meaning = await getMeaning(keyword);
+
+            // 別の単語が選択されていたら表示しない
+            if (!$(this).hasClass("active-word")) {
+                return;
+            }
+
+            // 単語の情報と意味を表示
+            $("#word-info").text(
+                info + "\n意味：" + meaning
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            if ($(this).hasClass("active-word")) {
+                $("#word-info").text(
+                    info + "\n意味の取得に失敗しました"
+                );
+            }
+        }
     });
 
     // Firebaseにデータを保存する
